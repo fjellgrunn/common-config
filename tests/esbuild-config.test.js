@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { createCliConfig } from '../esbuild-cli.js';
 import { createLibraryConfig } from '../esbuild-library.js';
 import { createReactConfig } from '../esbuild-react.js';
+import { createMultiFileConfig } from '../esbuild-multi-file.js';
+import { build } from 'esbuild';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const BUILDER_ONLY_KEYS = [
   'generateTypes',
@@ -13,6 +18,19 @@ const BUILDER_ONLY_KEYS = [
 ];
 
 describe('esbuild config factories', () => {
+  it('preserves nested paths when all entries share a subdirectory', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'fjell-multi-'));
+    try {
+      const srcDir = join(dir, 'src');
+      const outdir = join(dir, 'dist');
+      mkdirSync(join(srcDir, 'nested'), { recursive: true });
+      writeFileSync(join(srcDir, 'nested', 'entry.ts'), 'export const value: number = 1;');
+      await build(createMultiFileConfig({ srcDir, outdir }));
+      assert.equal(existsSync(join(outdir, 'nested', 'entry.js')), true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
   it('createCliConfig strips builder-only options that esbuild rejects', () => {
     const config = createCliConfig({
       entryPoints: ['src/cli.ts'],

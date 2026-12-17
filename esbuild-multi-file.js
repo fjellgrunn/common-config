@@ -65,6 +65,7 @@ export function createMultiFileConfig(options = {}) {
   const config = {
     ...baseConfig,
     entryPoints: entryPoints.map(file => `${srcDir}/${file}`),
+    outbase: srcDir,
     bundle: false, // Don't bundle - compile each file separately
     outdir,
     format,
