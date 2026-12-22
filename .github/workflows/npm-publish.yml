@@ -1,25 +1,82 @@
-# This workflow will run tests using node and then publish a package to npm when a release is created
-# Uses npm Trusted Publishing (OIDC). Requires Node 24+ (npm >= 11.5.1).
-
 name: Node.js Package
 
 on:
   release:
-    types: [created]
+    types: [published]
 
 permissions:
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
-
-  publish-npm:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.guard.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.24.0
+      - name: Validate version, tag and reviewed pin
+        id: guard
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          digest=$(node .github/scripts/check-stable-release.mjs)
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - run: npm install --global npm@11.21.3 --ignore-scripts
       - run: npm ci
-      - run: npm publish --access public
+      - run: npm run build && npm test && npm audit --audit-level=moderate && npm run prepublishOnly
+      - name: Pack and verify exact reviewed archive
+        env:
+          EXPECTED_SHA512: ${{ steps.guard.outputs.digest }}
+        run: |
+          umask 022
+          mkdir "$RUNNER_TEMP/reviewed-package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/reviewed-package"
+          set -- "$RUNNER_TEMP/reviewed-package"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-package
+          path: ${{ runner.temp }}/reviewed-package/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-package
+          path: ${{ runner.temp }}/reviewed-package
+      - name: Verify handoff and publish reviewed archive
+        working-directory: ${{ runner.temp }}
+        env:
+          EXPECTED_SHA512: ${{ needs.prepare.outputs.digest }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          pin=$(node .github/scripts/check-stable-release.mjs)
+          [[ "$pin" == "$EXPECTED_SHA512" && "$pin" =~ ^[a-f0-9]{128}$ ]]
+          set -- "$RUNNER_TEMP/reviewed-package"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$pin" "$1" | sha512sum --check --strict
+          cd "$RUNNER_TEMP"
+          npm publish "$1" --ignore-scripts --registry=https://registry.npmjs.org --access public --tag latest
