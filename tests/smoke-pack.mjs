@@ -36,6 +36,7 @@ try {
   copyFileSync(fixture, join(consumer, "smoke.mjs"));
   const peers = ["eslint", "typescript"].map(name => `${name}@${lock.packages[`node_modules/${name}`].version}`);
   npm(consumer, ["install", "--ignore-scripts", "--no-audit", "--no-fund", "--save-exact", archive, ...peers]);
+  npm(consumer, ["audit", "--omit=dev", "--audit-level=moderate"]);
   const env = Object.fromEntries(["PATH", "Path", "SystemRoot", "WINDIR", "TMPDIR", "TMP", "TEMP"]
     .filter(key => process.env[key] !== undefined).map(key => [key, process.env[key]]));
   execFileSync(process.execPath, ["smoke.mjs"], { cwd: consumer, env, stdio: "inherit", timeout: 30_000 });

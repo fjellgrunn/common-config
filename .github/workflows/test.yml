@@ -45,3 +45,27 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm run test:pack
+
+  reproduce-reviewed-archive:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - run: npm ci
+      - run: npm run build && npm test && npm audit --audit-level=moderate && npm run prepublishOnly
+      - name: Reproduce pin without publish credentials
+        run: |
+          umask 022
+          expected=$(node .github/scripts/check-stable-release.mjs)
+          mkdir "$RUNNER_TEMP/reviewed-package"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/reviewed-package"
+          set -- "$RUNNER_TEMP/reviewed-package"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$expected" "$1" | sha512sum --check --strict
