@@ -2,6 +2,10 @@
 
 Shared ESLint and build configuration for all Fjell projects. This package provides standardized linting rules and build tools to ensure consistent code quality and style across the entire Fjell ecosystem.
 
+## Packed consumer check
+
+Run `npm run test:pack` from the repository to pack the current checkout and install it in a fresh temporary consumer. To check an existing trusted release artifact instead, run `npm run test:pack -- /path/to/package.tgz`. The check executes package code and is not a sandbox. The check needs access to npm dependencies (via the registry or an npm cache), disables install scripts, and does not publish. It exercises the installed exports, ESLint configs, TypeScript, and nested multi-file output. Pull request CI runs it on Node 22 and 24.
+
 ## Installation
 
 ```bash
