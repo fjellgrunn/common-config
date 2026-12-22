@@ -24,7 +24,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PRERELEASE: ${{ github.event.release.prerelease }}
-        run: echo "digest=$(node .github/scripts/check-stable-release.mjs)" >> "$GITHUB_OUTPUT"
+        run: |
+          digest=$(node .github/scripts/check-stable-release.mjs)
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
       - run: npm install --global npm@11.21.3 --ignore-scripts
       - run: npm ci
       - run: npm run build && npm test && npm audit --audit-level=moderate && npm run prepublishOnly
