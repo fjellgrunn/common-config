@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import console from 'node:console';
+import process from 'node:process';
 import { readFileSync } from 'node:fs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
