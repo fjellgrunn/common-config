@@ -1,4 +1,10 @@
+[![Fjell Common Config · TypeScript. Shared development settings.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/common-config.jpg)](https://getfjell.com/common-config.html?language=typescript)
+
+[Field guide](https://getfjell.com/common-config.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-common-config) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-common-config) · [For agents](https://getfjell.com/agents.html)
+
 # @fjell/common-config
+
+> Share build conventions across packages. Verify a clean consumer build in the supported toolchain before changing a common setting.
 
 Shared ESLint and build configuration for all Fjell projects. This package provides standardized linting rules and build tools to ensure consistent code quality and style across the entire Fjell ecosystem.
 
