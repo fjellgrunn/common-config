@@ -1,6 +1,6 @@
 {
   "name": "@fjell/common-config",
-  "version": "1.1.44",
+  "version": "1.1.45",
   "description": "Shared ESLint, Typescript and other configuration for all Fjell projects",
   "type": "module",
   "main": "index.js",
@@ -54,7 +54,10 @@
     "esbuild-multi-file.js",
     "eslint.config.mjs",
     "README.md",
-    "guide"
+    "guide",
+    "AGENTS.md",
+    "FJELL_AGENT.json",
+    "agent"
   ],
   "repository": {
     "type": "git",
