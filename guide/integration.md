@@ -1,32 +1,26 @@
-# Integration Guide
+# Connecting @fjell/common-config
 
-Guide for integrating `@fjell/common-config` into larger Fjell-based systems.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-## Where It Fits
+## Where it fits
 
-Shared build and lint configuration package for Fjell repositories.
+Align build, lint and test settings across Fjell TypeScript repositories. Use only for development. It adds nothing to the runtime representation of an Item.
 
-## Recommended Integration Pattern
+The [example](usage.md) makes one point observable. The JavaScript CLI helper discards a builder-only option. esbuild compiles one short TypeScript command in memory and the result starts with the Node.js interpreter line. This is a development helper with a JavaScript export. Applications do not need to load it at runtime.
 
-- Import shared config modules directly from package entry files (no deep source imports)
-- Extend shared presets in-project rather than copying static config content
-- Version-lock this package with core Fjell repositories to minimize toolchain skew
+## Two connections to consider
 
-## System Composition Checklist
+| Neighbor | How the application uses it |
+| --- | --- |
+| [@fjell/types](https://getfjell.com/types.html?language=typescript) | Build a declaration consumer separately to catch ESM import mistakes. |
+| [@fjell/logging](https://getfjell.com/logging.html?language=typescript) | Check the emitted command with a synthetic log event. Keep its runtime dependency separate from build helpers. |
 
-- Define package boundaries: schema/types, transport, operations, adapters, and UI.
-- Keep contracts stable by sharing @fjell/types interfaces where applicable.
-- Centralize retries/timeouts/logging around infrastructure-facing operations.
-- Validate inputs at API boundaries before invoking persistence or provider layers.
-- Add contract and integration tests for every generated workflow.
+These are design choices. The actual direct Fjell relationships in the [release manifest](https://github.com/fjellgrunn/common-config/blob/d8e34f8afc0e9742d25d619980f5ed47a62af6f0/package.json) are listed below.
 
-## Cross-Library Pairings
+None.
 
-- Pair with @fjell/types for shared contracts.
-- Pair with @fjell/validation for input and schema checks.
-- Pair with @fjell/logging for observability in integration flows.
-- Pair with storage/router/provider packages based on your runtime architecture.
+## Try the boundary in your application
 
-## Integration Example Shape
+Install into a disposable package and run the relevant build and lint commands on Node 22 and 24.
 
-Use this package behind an application service layer that exposes stable domain methods. Generated code should call those service methods, not raw infrastructure primitives, unless your architecture intentionally keeps infrastructure at the edge.
+Check an outcome and its side effects separately. Keep the authorization decision with the application. [Read the related chapters](https://getfjell.com/books.html#route-adoption) or [run the focused checks](playbooks.md).

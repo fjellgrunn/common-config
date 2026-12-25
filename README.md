@@ -6,6 +6,18 @@
 
 > Share build conventions across packages. Verify a clean consumer build in the supported toolchain before changing a common setting.
 
+## Will builder options leak into esbuild?
+
+**[@fjell/common-config@1.1.44](https://github.com/fjellgrunn/common-config/tree/d8e34f8afc0e9742d25d619980f5ed47a62af6f0) · Node.js 22 + 24**
+
+One executable JavaScript file was built in memory.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/common-config.mjs) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+This is a development helper with a JavaScript export. Applications do not need to load it at runtime.
+
+> The project notes below span earlier releases. Use the pinned example for a clean install.
+
 Shared ESLint and build configuration for all Fjell projects. This package provides standardized linting rules and build tools to ensure consistent code quality and style across the entire Fjell ecosystem.
 
 ## Packed consumer check

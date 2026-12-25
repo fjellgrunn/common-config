@@ -1,30 +1,24 @@
-# @fjell/common-config - Agentic Guide
+# @fjell/common-config in a team roster
 
-## Purpose
+[@fjell/common-config@1.1.44](https://www.npmjs.com/package/@fjell/common-config/v/1.1.44) · [source v1.1.44](https://github.com/fjellgrunn/common-config/tree/d8e34f8afc0e9742d25d619980f5ed47a62af6f0) · [field guide](https://getfjell.com/common-config.html?language=typescript)
 
-Shared build and lint configuration package for Fjell repositories.
+Use the verified tag for reproduction. Recheck the version in `package.json` before applying this to a newer checkout.
 
-This guide is optimized for AI-assisted code generation and integration workflows.
+## Will builder options leak into esbuild?
 
-## Documentation
+The JavaScript CLI helper discards a builder-only option. esbuild compiles one short TypeScript command in memory and the result starts with the Node.js interpreter line.
 
-- **[Usage Guide](./usage.md)** - API-oriented usage patterns and model-safe examples
-- **[Integration Guide](./integration.md)** - Architecture placement, composition rules, and implementation guidance
+| Decision | Criterion |
+| --- | --- |
+| Choose this library | Align build, lint and test settings across Fjell TypeScript repositories. |
+| Keep it simpler | A single application with its own stable build configuration may gain little from shared presets. |
+| Responsibility of the caller | Use only for development. It adds nothing to the runtime representation of an Item. |
 
-## Key Capabilities
+## Choose a starting point
 
-- Publishes reusable ESLint and build configuration modules
-- Supports library, app, React, and CLI build profile composition
-- Reduces config drift across Fjell package repositories
+- [Run one program](usage.md) from a clean consumer. Expected result — One executable JavaScript file was built in memory.
+- [Trace the interfaces](integration.md) to see what belongs in the surrounding application.
+- [Check the source and plan a failure case](playbooks.md) against the verified release.
+- [Read the field books](https://getfjell.com/books.html#route-adoption) · Would Fjell help here?
 
-## Installation
-
-```bash
-npm install @fjell/common-config
-```
-
-## Public API Highlights
-
-- `eslint.config.mjs` baseline configuration
-- `esbuild.js`, `esbuild-library.js`, `esbuild-react.js`, and related presets
-- `index.js`, `library.js`, and `app.js` entry points
+[Decision data](https://getfjell.com/agents/common-config.json) · [All sixteen exercises](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/recipes.json)
