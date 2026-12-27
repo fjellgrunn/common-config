@@ -1,3 +1,4 @@
+import { log } from "node:console";
 import { createCliConfig } from "@fjell/common-config/esbuild/cli";
 
 const config = createCliConfig({
@@ -5,4 +6,4 @@ const config = createCliConfig({
   generateTypes: false,
   write: false
 });
-console.log(config.platform, config.write);
+log(config.platform, config.write);
